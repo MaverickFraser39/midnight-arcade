@@ -24,7 +24,7 @@ button:disabled{cursor:default}
 main:focus{outline:0}
 input{border:var(--edge);padding:12px;border-radius:12px;width:100%;min-width:0;background:white;font-weight:700}
 h1,h2,h3,p{margin:0}
-h1,h2,h3,#home,.display{font-family:"Arial Rounded MT Bold","Avenir Next",Arial,sans-serif;line-height:1;letter-spacing:-.055em;font-weight:1000}
+h1,h2,h3,#home,.display{font-family:"Arial Rounded MT Bold","Avenir Next",Arial,sans-serif;line-height:1;letter-spacing:-.025em;font-weight:900}
 h1{font-size:clamp(2.4rem,6vw,4.5rem)}
 h2{font-size:clamp(1.9rem,4vw,2.85rem)}
 h3{font-size:clamp(1.45rem,2.4vw,2rem)}
@@ -33,7 +33,7 @@ header,.row,.between,.tabs,.meta{display:flex;align-items:center;gap:12px}
 header,.between,.meta{justify-content:space-between}
 header{height:94px}
 header .row{gap:10px}
-#home{font-size:1.6rem;letter-spacing:-.075em}
+#home{font-size:1.6rem;letter-spacing:-.035em}
 #home span span{color:var(--blue);margin-left:.14em}
 #home:hover svg{transform:rotate(-15deg)}
 .line,.dark,.pop,.pill{padding:0 20px;border-radius:100px;border:var(--edge);background:var(--paper);font-size:1rem}
@@ -48,7 +48,7 @@ header .row{gap:10px}
 .copy{max-width:48%;display:grid;justify-items:start;gap:19px}
 .eyebrow,.tag,.meta,.small{font-size:.84rem;letter-spacing:.08em;font-weight:850;text-transform:uppercase}
 .tag{display:inline-flex;line-height:1;align-items:center;gap:6px;transform:rotate(-3deg);border:2px solid var(--ink);border-radius:7px;background:var(--paper);padding:8px 12px}
-.copy h1{font-size:clamp(3.8rem,8.1vw,6.7rem);line-height:.96;-webkit-text-stroke:.02em;letter-spacing:-.08em}
+.copy h1{font-size:clamp(3.4rem,7.55vw,6.15rem);line-height:.96;letter-spacing:-.027em}
 .copy p{max-width:350px;font-size:1.18rem;font-weight:600}
 .hero .dark{padding:0 32px}
 .nav{margin:46px auto 24px;flex-wrap:wrap}
@@ -115,7 +115,7 @@ body.playing header{height:64px}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .meter{width:100%;height:14px;background:var(--paper);border:2px solid var(--ink);border-radius:20px;overflow:hidden}
 .meter div{background:var(--ink);height:100%;transform-origin:left}
-#word{font-weight:1000;padding:30px 8px;border-radius:20px;background:white;border:var(--edge);width:100%}
+#word{font-weight:900;padding:30px 8px;border-radius:20px;background:white;border:var(--edge);width:100%}
 @media(hover:hover){
 .tile:hover{transform:translateY(-4px);box-shadow:0 9px var(--ink)}
 .tile:hover .illustration{transform:scale(1.08) rotate(-5deg)}
@@ -209,14 +209,37 @@ footer details p{padding:12px}
  .hero{padding-bottom:18px}
  .copy{gap:10px}
  .caption{font-size:.9rem}
- .brandtabs{flex-wrap:nowrap;overflow:auto;padding:4px 0 6px;scrollbar-width:thin;margin-bottom:10px}
- .brandtabs .pill{padding-inline:12px}
+ .brandtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:16px}
+ .brandtabs .pill{grid-column:span 2;padding:0 3px;font-size:.88rem}
+ .brandtabs .pill:nth-child(n+4){grid-column:span 3}
+ 
  .setup{padding-block:20px;gap:14px}
  .setup>.illustration{max-height:16svh}
  .setup h1{font-size:clamp(2rem,9vw,2.6rem)}
  .setup p{font-size:1.02rem}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+#names .between:has(#minus[hidden]){display:none}
+.stack label input{font-size:1rem}
+.copy h1{max-width:100%}
+#home span span{margin-left:.04em}
+@media(max-width:660px){
+ .copy h1{font-size:clamp(2.45rem,12.8vw,4.4rem)}
+ .hero>.illustration{height:clamp(154px,46vw,220px)}
+ .copy .tag{left:10px;top:11px}
+ .shelf h3{font-size:1.16rem}
+ .nav{gap:12px}
+ #home{font-size:clamp(1rem,4.95vw,1.24rem)}
+}
+@media(max-width:360px){
+ .brandtabs .pill{font-size:.8rem}
+ .brandtabs{gap:4px}
+ #home svg{width:27px}
+ #home{font-size:.98rem}
+ .pill{font-size:.85rem}
+ .hero{padding-inline:12px}
+}
 </style>
 </head>
 <body>
@@ -337,7 +360,7 @@ function icon(k){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="n
 const $=id=>document.getElementById(id),app=$('app');
 const brands={
  partyroll:['Party','roll',6,'Party starter'],
- 'banter-club':['Banter','Club',7,'Swipe challenge'],
+ 'banter-club':['Banter',' Club',7,'Swipe challenge'],
  'the-games-room':['The Games',' Room',8,'Team night'],
  'turning-year':['Turning',' Year',9,'Year in review'],
  arcade:['Midnight',' Arcade',0,'Daily challenge']
@@ -405,7 +428,7 @@ function route(){
  const [key,slug]=location.hash.slice(1).split('/');
  const dest=Object.hasOwn(brands,key)?key:profile;if(brand!==dest)tab='All';brand=dest;game=games.find(g=>g.slug===slug);
  const [a,b]=brands[brand];$('home').querySelector('span').innerHTML=a+'<span>'+b+'</span>';
- $('home').setAttribute('aria-label',a+b+' arcade home');document.title=(game?game.name+' · ':'')+a+b+(game?'':' · 10 free games');
+ $('home').setAttribute('aria-label',a+b+' home');document.title=(game?game.name+' · ':'')+a+b+(game?'':' · 10 free games');
  game?setup():catalogue()
 }
 function catalogue(){
@@ -419,7 +442,7 @@ function catalogue(){
  };
  const lineup=orders[brand]?.map(n=>games[n])||games;
  const cards=lineup.filter(x=>tab==='All'||(tab==='Solo'&&x.min===1)||(tab==='Group'&&x.max>1)||(tab==='Saved'&&favs.has(x.id)));
- show(`${profile==='arcade'?'<nav class="brandtabs" aria-label="Collections">'+Object.entries(brands).map(([key,[a,b]])=>`<a class="btn pill" aria-current="${brand===key?'page':'false'}" href="#${key}">${key==='arcade'?'Arcade':a+b}</a>`).join('')+'</nav>':''}<section class="hero"  style="background:${g.tint}">${id===0?moonArt():badgeArt(id)}
+ show(`${profile==='arcade'?'<nav class="brandtabs" aria-label="Collections">'+[['arcade',brands.arcade],...Object.entries(brands).filter(([key])=>key!=='arcade')].map(([key,[a,b]])=>`<a class="btn pill" aria-current="${brand===key?'page':'false'}" href="#${key}">${key==='arcade'?'Arcade':a+b}</a>`).join('')+'</nav>':''}<section class="hero"  style="background:${g.tint}">${id===0?moonArt():badgeArt(id)}
  <div class="copy"><span class="tag">${label}</span><h1 style="${id?'font-size:clamp(2.5rem,6.2vw,5rem)':''}">${g.name}</h1><p>${g.blurb}</p>
  <a class="btn dark" href="#${brand}/${g.slug}">${icon('play')} Play now</a><span class="caption">${people(g)} · One device</span></div></section>
  <div class="nav between"><h2>Pick a game</h2><input type="search" id="search" aria-label="Search games" placeholder="Search games"><div class="tabs" role="group" aria-label="Filter games">${['All','Solo','Group','Saved'].map(x=>`<button class="pill" data-tab="${x}" aria-pressed="${tab===x}">${x==='Saved'?icon('heart'):''}${x}</button>`).join('')}</div></div>
@@ -457,7 +480,7 @@ function setup(){
  [['Add players','team']],
  [['Play with friends','team'],['Solo challenge','solo']],
  [['Add players','team']],
- [['Add two players','team']],
+ [['Quick play','duo'],['Add two players','team']],
  [['Start team match','normal']],
  [['Add storytellers','team']]
  ][game.id];
@@ -470,7 +493,7 @@ function setup(){
   const url=location.href.split('#')[0]+'#'+brand+'/'+game.slug;
   try{if(navigator.share)await navigator.share({title:game.name,text:game.blurb,url});else{await navigator.clipboard.writeText(url);hint('Game link copied')}}catch(e){if(e.name!=='AbortError')prompt('Copy game link',url)}
  });
- for(const [,k] of data)click(k,()=>{beep();if(k==='team')return players();begin(k)})
+ for(const [,k] of data)click(k,()=>{beep();if(k==='team')return players();if(k==='duo')return begin(k,['Player 1','Player 2']);begin(k)})
 }
 function begin(mode,names=['You']){
  busy=true;
@@ -495,7 +518,7 @@ function finish(title,detail,extra='',shareText=''){
  }
  click('poster',()=>savePoster(title,shareText||detail));
  click('share',async()=>{
- const text=game.name+' · '+title+' — '+(shareText||detail)+(location.protocol==='https:'?'\n'+location.href:'');
+ const text=game.name+' · '+title+' — '+(shareText||detail)+(location.protocol==='https:'?'\n'+location.origin+location.pathname+'#'+brand+'/'+game.slug:'');
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);hint('Score copied')}}catch(e){if(e.name!=='AbortError')prompt('Copy your result',text)}
  })
 }
@@ -523,7 +546,7 @@ function savePoster(title,subtitle){
  const art=new Image();
  const exportImage=()=>{
   titleLines(game.name,985,102,840,1);titleLines(title,1170,98,848,2);titleLines(subtitle,1430,48,805,5);
-  const a=document.createElement('a');a.href=el.toDataURL('image/png');a.download=game.slug+'-score.png';a.click()
+  const a=document.createElement('a');a.href=el.toDataURL('image/png');a.download=game.slug+'-score.png';document.body.appendChild(a);a.click();a.remove()
  };
  art.onload=()=>{ctx.drawImage(art,140,287,800,528);exportImage()};
  art.onerror=()=>{titleLines('★',640,265,720,1);exportImage()};
@@ -703,7 +726,7 @@ function players(n=Math.min(game.max,Math.max(roster.length||4,game.min)),values
  <div role="alert" id="error" class="error"></div>${btn('Start game')}</form>`);
  const names=()=>Array.from($('names').querySelectorAll('input'),x=>x.value.trim());
  for(const [id,d] of [['minus',-1],['plus',1]]){
-   $(id).type='button';$(id).disabled=d<0?n===min:n===game.max;$(id).setAttribute('aria-label',d<0?'Remove player':'Add player');click(id,()=>players(n+d,names()))
+   $(id).type='button';$(id).hidden=min===game.max;$(id).disabled=d<0?n===min:n===game.max;$(id).setAttribute('aria-label',d<0?'Remove player':'Add player');click(id,()=>players(n+d,names()))
  }
  $('names').onsubmit=e=>{
   e.preventDefault();let group=names();
@@ -712,7 +735,7 @@ function players(n=Math.min(game.max,Math.max(roster.length||4,game.min)),values
  }
 }
 function board(names,values,leaders=[],units=''){
- return '<div class="leaders">'+names.map((n,i)=>`<div class="${leaders.includes(i)?'top':''}"><span>${escapeText(n)}</span><b>${escapeText(values[i])}${units}</b></div>`).join('')+'</div>'
+ return '<div class="leaders">'+names.map((n,i)=>`<div class="${leaders.includes(i)?'top':''}"><span>${escapeText(n)}</span><b>${escapeText(values[i])}${units===' pts'&&values[i]===1?' pt':units}</b></div>`).join('')+'</div>'
 }
 function handoff(name,kicker,fn,action='I’m ready'){
  frame(`<span class="tag">${kicker}</span><p>Pass to</p><h2 class="display">${escapeText(name)}</h2><p>Keep the screen to yourself.</p>${btn(action)}`);

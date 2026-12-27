@@ -345,6 +345,14 @@ body.cabinet{background:#0c0b1d;color:#fff5de;min-height:100svh;background-image
  .arc .mode{gap:0}
  .arc .arcMenu{padding:8px 2px;gap:16px}
 }
+
+@media(min-width:731px) and (min-height:571px){
+ .cabinet:not(.inMatch) .arc:not(.runMode) .arena{width:min(100%,max(420px,calc((100svh - 374px)*1.846)));min-width:0}
+ .cabinet:not(.inMatch) .arc:not(.runMode) .arcMenu{gap:9px}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .arc .race{width:min(100%,max(232px,calc((100svh - 275px)*.72)))}
+}
 </style>
 </head>
 <body>
@@ -1254,7 +1262,7 @@ function rooftop(race,brand){
   let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');rect(x-r,y-r,r*2,r*2,g)
  }
  function label(text,x,y,size,color=milk,align='center',edge=0,slant=0,max=1100){
-  at(x,y);c.transform(1,0,-slant,1,0,0);c.font='1000 '+size+'px "Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
+  at(x,y);c.transform(1,0,-slant,1,0,0);c.font='900 '+size+'px "Arial Black", Impact, "Helvetica Neue", Arial, sans-serif';
   c.textAlign=align;c.lineJoin='round';if(edge){c.lineWidth=edge;c.strokeStyle=black;c.strokeText(text,0,0,max)}
   c.fillStyle=color;c.fillText(text,0,0,max);end()
  }
@@ -1699,9 +1707,10 @@ function rooftop(race,brand){
  // Parallel rooftop lanes projected onto the horizon.
  let runner,obstacles=[],roadTime=0,runSeed=()=>Math.random(),nextRow=0,runBest=Number(read('sky-best',0))||0;
  const horizon=274,near=801;
- function resetRun(daily=false){
+ function resetRun(daily=false,course=''){
   runner={lane:0,x:0,y:0,vy:0,slide:0,distance:0,speed:24,gems:0,shield:0,inv:0,combo:0,magnet:0,bonus:'',bonusT:0,score:0,daily,dead:0,buffer:0};
-  const seed=daily?'Sprint'+new Date().toLocaleDateString('en-GB',{timeZone:'Europe/London'}):'Run'+Math.random();
+  const seed=course||(daily?'d'+new Date().toLocaleDateString('en-GB',{timeZone:'Europe/London'}).replaceAll('/',''):'r'+Math.floor(1e12*Math.random()));
+  runner.seed=seed;
   runSeed=seedRandom(seed);obstacles=[];nextRow=43;roadTime=0;particles=[];
   for(let i=0;i<5;i++)obstacles.push({x:0,z:9+i*4,type:'gem'});
   rows()
@@ -1841,10 +1850,11 @@ function rooftop(race,brand){
   if(menu){
    label('SKYLINE',360,106,83,milk,'center',16,.15);
    label('SPRINT',360,209,116,gold,'center',21,.17);
-   label('BEST   '+runBest,360,910,43,milk,'center',10,.12)
+   label(match?'BEAT   '+target:'BEST   '+runBest,360,910,43,milk,'center',10,.12)
   }else{
    label(Math.floor(a.distance)+' m',29,66,48,milk,'left',8,.12);label(a.score+' pts',686,66,42,gold,'right',8,.12);
    label('◆ '+a.gems,36,111,33,gold,'left',6);label((a.shield?'SHIELD  ':'')+(a.magnet?'MAGNET '+Math.ceil(a.magnet):''),686,111,29,aqua,'right',6);
+   if(a.chasing)label(a.score>target?'TARGET BEATEN':'BEAT '+target,360,160,37,a.score>target?aqua:gold,'center',8,.1);
    if(a.bonusT>0)label(a.bonus,360,292,44,gold,'center',10,.16);
    let next=obstacles.find(o=>!o.done&&o.z>a.distance&&o.z-a.distance<38&&['low','high','wall'].includes(o.type)&&o.x===a.lane);
    if(next&&a.distance<128)label(next.type==='low'?'JUMP':next.type==='high'?'SLIDE':'DODGE',360,434,58,milk,'center',10,.15);
@@ -1853,6 +1863,11 @@ function rooftop(race,brand){
  }
 
 
+ const challenge=location.hash.split('/')[2]||'';
+ const match=challenge.match(/^([dr][0-9]{1,12})-([0-9]{1,9})$/);
+ const target=match?Number(match[2]):0;
+ const duel=challenge.match(/^([012])([012])([012])$/);
+ if(!race&&duel&&duel[1]!==duel[2]){p1=+duel[1];p2=+duel[2];difficulty=+duel[3]}
  const city=surface(W,H,backdrop);
  const action=(id,text,cls='subtle')=>`<button class="${cls}" id="${id}">${text}</button>`;
  const runURL='#'+brand+'/skyline-sprint',fightURL='#'+brand+'/rooftop-rivals';
@@ -1874,8 +1889,8 @@ function rooftop(race,brand){
  function choose(){
   paused=false;busy=false;mode='menu';veil.hidden=true;held.clear();updateTop();
   if(race){
-   resetRun();ui.innerHTML=`<div class="bar">${action('sprint','Start run','go')}${action('dailySprint','Daily race')}</div><p class="helper">Swipe or use the arrow keys. Jump yellow, slide under pink and dodge purple. Each gem adds 10 points.</p>`;
-   click('sprint',()=>startRun(false));click('dailySprint',()=>startRun(true));return
+   resetRun();ui.innerHTML=`<div class="bar">${action('sprint',match?'Beat '+target:'Start run','go')}${action('dailySprint','Daily race')}</div><p class="helper">Swipe or use the arrow keys. Jump yellow, slide under pink and dodge purple. Each gem adds 10 points.</p>`;
+   click('sprint',()=>startRun(false,!!match));click('dailySprint',()=>startRun(true));return
   }
   prepare();
   ui.innerHTML=`<div class="choose" aria-label="Your fighter">${cast.map((m,i)=>`<button style="--accent:${m.color}" aria-pressed="${p1===i}" id="skin${i}"><i></i>${m.name}</button>`).join('')}</div>
@@ -1907,12 +1922,12 @@ function rooftop(race,brand){
    b.onclick=e=>{if(!e.detail&&!paused){press(0,b.dataset.act);release(0,b.dataset.act)}}
   });canvas.focus({preventScroll:true})
  }
- function startRun(daily){
-  mode='run';paused=false;busy=true;veil.hidden=true;resetRun(daily);updateTop();beep(465);
+ function startRun(daily,chasing=false,seed=''){
+  mode='run';paused=false;busy=true;veil.hidden=true;resetRun(daily,chasing?match[1]:seed);runner.chasing=chasing;updateTop();beep(465);
   ui.innerHTML='<p class="helper">Swipe or use arrow keys · Up jumps · Down slides</p>';canvas.focus({preventScroll:true})
  }
  async function shareGame(text){
-  const url=location.origin+location.pathname+(race?runURL:fightURL);
+  const url=location.origin+location.pathname+(race?runURL+'/'+runner.seed+'-'+runner.score:fightURL+'/'+p1+p2+difficulty);
   try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);hint('Challenge copied')}}catch(e){if(e.name!=='AbortError')prompt('Copy challenge',text+' '+url)}
  }
  function result(title,info,replay,shareText){
@@ -1930,7 +1945,7 @@ function rooftop(race,brand){
   const a=runner,record=a.score>runBest;
   runBest=Math.max(runBest,a.score);save('sky-best',runBest);
   const summary=(a.daily?'Daily · ':'')+a.score+' pts · '+Math.floor(a.distance)+' m · '+a.gems+' gems';
-  result(record?'NEW BEST':'RUN OVER',summary+' · Best '+runBest+'<br>'+a.cause,()=>startRun(a.daily),'Beat my Skyline Sprint run! '+summary)
+  result(a.chasing&&a.score>target?'TARGET BEATEN':record?'NEW BEST':'RUN OVER',summary+(a.chasing?' · Target '+target:' · Best '+runBest)+'<br>'+a.cause,()=>startRun(a.daily,a.chasing,a.seed),'Beat my Skyline Sprint run! '+summary)
  }
  function togglePause(){
   if(!busy)return;
@@ -1961,7 +1976,7 @@ function rooftop(race,brand){
   if((k==='KeyP'||k==='Escape')&&busy){if(!e.repeat)togglePause();e.preventDefault();return}
   if(paused)return;
   if(k==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){
-   if(mode==='menu')race?startRun(false):startFight(false);else if(mode==='over')$('againArc')?.click();else if(mode==='ready')$('ready')?.click();return
+   if(mode==='menu')race?startRun(false,!!match):startFight(false);else if(mode==='over')$('againArc')?.click();else if(mode==='ready')$('ready')?.click();return
   }
   if(race&&mode==='run'){
    let a={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Space:'jump',ArrowDown:'slide',KeyA:'left',KeyD:'right',KeyW:'jump',KeyS:'slide'}[k];
